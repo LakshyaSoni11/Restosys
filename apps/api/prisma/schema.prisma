@@ -1,0 +1,276 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  WAITER
+  CHEF
+}
+
+enum TableStatus {
+  FREE
+  OCCUPIED
+  RESERVED
+}
+
+enum QrSessionStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+enum MenuCategory {
+  STARTER
+  MAIN
+  DESSERT
+  DRINK
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  SERVED
+  CANCELLED
+}
+
+enum OrderSource {
+  QR
+  WAITER
+}
+
+enum CallStatus {
+  OPEN
+  ACKNOWLEDGED
+  CLOSED
+}
+
+enum GameType {
+  TIC_TAC_TOE
+  MEMORY
+  TRIVIA
+  WORD_SCRAMBLE
+}
+
+enum GameStatus {
+  ACTIVE
+  COMPLETED
+  ABANDONED
+}
+
+enum RewardStatus {
+  AVAILABLE
+  REDEEMED
+  EXPIRED
+}
+
+enum NotificationType {
+  INFO
+  ORDER
+  GAME
+  REWARD
+  CALL_WAITER
+}
+
+model User {
+  id           String       @id @default(uuid())
+  email        String       @unique
+  password     String
+  name         String
+  role         Role         @default(CUSTOMER)
+  tableId      String?
+  table        Table?       @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  orders       Order[]
+  assignedOrders Order[]    @relation("OrderAssignee")
+  statusEvents OrderStatusEvent[]
+  callWaiters  CallWaiter[]
+  gameSessions GameSession[]
+  gameMoves    GameMove[]
+  rewards      Reward[]
+  notifications Notification[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([role])
+  @@index([tableId])
+}
+
+model Table {
+  id           String        @id @default(uuid())
+  number       Int           @unique
+  seats        Int
+  status       TableStatus   @default(FREE)
+  qrCodeUrl    String?
+  users        User[]
+  orders       Order[]
+  qrSessions   QrSession[]
+  callWaiters  CallWaiter[]
+  gameSessions GameSession[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model QrSession {
+  id        String          @id @default(uuid())
+  tableId   String
+  table     Table           @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  token     String          @unique
+  status    QrSessionStatus @default(ACTIVE)
+  expiresAt DateTime
+  createdAt DateTime        @default(now())
+
+  @@index([tableId, status])
+}
+
+model Menu {
+  id          String       @id @default(uuid())
+  name        String
+  description String
+  price       Decimal      @db.Decimal(10, 2)
+  category    MenuCategory
+  spiceLevel  Int          @default(0)
+  allergyInfo String[]     @default([])
+  isDeal      Boolean      @default(false)
+  available   Boolean      @default(true)
+  imageUrl    String?
+  orderItems  OrderItem[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([available, category])
+}
+
+model Order {
+  id          String             @id @default(uuid())
+  tableId     String
+  table       Table              @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  assignedToId String?
+  assignedTo  User?              @relation("OrderAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  status      OrderStatus        @default(PENDING)
+  source      OrderSource        @default(QR)
+  note        String?
+  total       Decimal            @db.Decimal(10, 2)
+  items       OrderItem[]
+  events      OrderStatusEvent[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@index([tableId, status])
+  @@index([assignedToId, status])
+}
+
+model OrderItem {
+  id          String  @id @default(uuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuId      String
+  menu        Menu    @relation(fields: [menuId], references: [id], onDelete: Restrict)
+  nameSnapshot String
+  unitPrice   Decimal @db.Decimal(10, 2)
+  quantity    Int
+  lineTotal   Decimal @db.Decimal(10, 2)
+  specialInstructions String?
+
+  @@index([orderId])
+}
+
+model OrderStatusEvent {
+  id         String       @id @default(uuid())
+  orderId    String
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  reason     String?
+  actorId    String?
+  actor      User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt  DateTime     @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model CallWaiter {
+  id            String     @id @default(uuid())
+  tableId       String
+  table         Table      @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  userId        String?
+  user          User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status        CallStatus @default(OPEN)
+  note          String?
+  createdAt     DateTime   @default(now())
+  acknowledgedAt DateTime?
+  closedAt      DateTime?
+
+  @@index([status, createdAt])
+}
+
+model GameSession {
+  id           String      @id @default(uuid())
+  tableId      String
+  table        Table       @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         GameType
+  status       GameStatus  @default(ACTIVE)
+  score        Int         @default(0)
+  wrongAnswers Int         @default(0)
+  state        Json
+  startedAt    DateTime    @default(now())
+  completedAt  DateTime?
+  moves        GameMove[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([userId, status])
+  @@index([tableId, type])
+}
+
+model GameMove {
+  id        String      @id @default(uuid())
+  sessionId String
+  session   GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moveNo    Int
+  payload   Json
+  createdAt DateTime    @default(now())
+
+  @@unique([sessionId, moveNo])
+}
+
+model Reward {
+  id         String       @id @default(uuid())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId  String?
+  points     Int
+  status     RewardStatus @default(AVAILABLE)
+  reason     String?
+  createdAt  DateTime     @default(now())
+  redeemedAt DateTime?
+
+  @@unique([userId, sessionId])
+  @@index([userId, status])
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String
+  data      Json?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, read, createdAt])
+}
