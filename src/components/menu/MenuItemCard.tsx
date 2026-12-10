@@ -96,8 +96,9 @@ export function MenuItemCard({
         onClick={() => onOpen?.(item)}
         disabled={!onOpen}
         aria-label={onOpen ? `Open ${item.name} details` : undefined}
-        className="relative mt-1 flex h-28 w-full items-center justify-center overflow-hidden rounded-card border border-line/60 bg-[radial-gradient(circle_at_50%_38%,rgba(255,182,39,0.2),rgba(27,23,21,0.92)_68%)] disabled:cursor-default"
+        className="relative mt-1 flex h-32 w-full items-center justify-center overflow-hidden rounded-card border border-line/60 bg-[radial-gradient(circle_at_50%_38%,rgba(255,182,39,0.2),rgba(27,23,21,0.92)_68%)] disabled:cursor-default"
       >
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,243,223,0.05),transparent_40%)]" aria-hidden />
         <span className="absolute inset-x-[24%] bottom-6 h-4 rounded-[50%] border border-bone/15 bg-bone/5" aria-hidden />
         <motion.span
           className="relative grid h-20 w-20 place-items-center rounded-full border border-bone/20 bg-[radial-gradient(circle_at_40%_32%,#F7E8C8,#B99B72_70%)] shadow-[0_16px_30px_-14px_rgba(0,0,0,0.8)]"
@@ -116,23 +117,23 @@ export function MenuItemCard({
         <span className="absolute bottom-2 left-3 text-[10px] font-bold uppercase tracking-[0.16em] text-ash">
           {onOpen ? 'Lift cloche' : 'On the table'}
         </span>
-        {item.isDeal && (
-          <span className="absolute right-3 top-3 overflow-hidden rounded-full bg-saffron px-3 py-1 text-xs font-black text-ink shadow-lift">
-            <span className="relative z-10">Deal</span>
-            <span
-              className="pointer-events-none absolute inset-0 animate-sweep bg-gradient-to-r from-transparent via-white/70 to-transparent"
-              aria-hidden
-            />
-          </span>
-        )}
+        <div className="absolute right-3 top-3 flex gap-1.5">
+          {item.isDeal && (
+            <span className="overflow-hidden rounded-full bg-saffron px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-ink shadow-lift">
+              <span className="relative z-10">Deal</span>
+              <span className="pointer-events-none absolute inset-0 animate-sweep bg-gradient-to-r from-transparent via-white/70 to-transparent" aria-hidden />
+            </span>
+          )}
+          {item.spiceLevel >= 4 && <span className="rounded-full border border-chili/40 bg-chili/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-chili">Fiery</span>}
+        </div>
       </button>
 
       <div className="mt-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-display text-lg font-semibold leading-tight">{item.name}</h3>
-          <p className="mt-1 text-sm leading-relaxed text-ash">{item.description}</p>
+          <h3 className="font-display text-[1.35rem] font-semibold leading-tight text-bone">{item.name}</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-ash">{item.description}</p>
         </div>
-        <span className="shrink-0 font-display text-lg text-saffron">{formatPrice(item.price)}</span>
+        <span className="shrink-0 rounded-full border border-saffron/20 bg-saffron/10 px-3 py-1 font-display text-lg text-saffron tabular">{formatPrice(item.price)}</span>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
