@@ -296,7 +296,15 @@ export function MenuGrid({ tableId }: { tableId: string }) {
         }}
       />
 
-      <DishDetail item={detailItem} onClose={() => setDetailItem(null)} />
+      <DishDetail
+        item={detailItem}
+        suggestions={visible.filter((dish) => dish.id !== detailItem?.id).slice(0, 2)}
+        onClose={() => setDetailItem(null)}
+        onPick={(item) => {
+          setFocusedId(item.id);
+          setDetailItem(item);
+        }}
+      />
     </section>
   );
 }

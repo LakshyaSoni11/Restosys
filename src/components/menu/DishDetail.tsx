@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChefHat, Flame, Minus, Plus, ShieldAlert, X } from 'lucide-react';
+import { ChefHat, Flame, Minus, Plus, ShieldAlert, Sparkles, X } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { addToCart, setQuantity } from '@/store/slices/orderSlice';
 import { pushToast } from '@/store/slices/uiSlice';
@@ -13,7 +13,17 @@ import { vibrate } from '@/lib/haptics';
 import { SpiceMeter } from '@/components/ui/SpiceMeter';
 import type { MenuItem } from '@/types';
 
-export function DishDetail({ item, onClose }: { item: MenuItem | null; onClose: () => void }) {
+export function DishDetail({
+  item,
+  suggestions = [],
+  onClose,
+  onPick,
+}: {
+  item: MenuItem | null;
+  suggestions?: MenuItem[];
+  onClose: () => void;
+  onPick?: (item: MenuItem) => void;
+}) {
   const dispatch = useAppDispatch();
   const reduced = useReducedMotion();
   const [note, setNote] = useState('');
@@ -91,36 +101,36 @@ export function DishDetail({ item, onClose }: { item: MenuItem | null; onClose: 
               </button>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto p-5">
-              <div className="relative grid h-40 place-items-center overflow-hidden rounded-card border border-line bg-[radial-gradient(circle_at_50%_30%,rgba(255,182,39,0.24),rgba(27,23,21,0.9)_62%)]">
+              <div className="min-h-0 flex-1 overflow-y-auto p-5">
+              <motion.div layoutId={`dish-visual-${item.id}`} className="relative grid h-52 place-items-center overflow-hidden rounded-card border border-line bg-[radial-gradient(circle_at_50%_30%,rgba(255,182,39,0.24),rgba(27,23,21,0.9)_62%)]">
+                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,243,223,0.05),transparent_38%)]" aria-hidden />
                 <span className="absolute inset-x-[18%] bottom-6 h-5 rounded-[50%] border border-bone/20 bg-bone/5 blur-[1px]" />
                 <motion.span
-                  className="relative grid h-24 w-24 place-items-center rounded-full border border-bone/20 bg-[radial-gradient(circle_at_40%_32%,#F7E8C8,#B99B72_70%)] shadow-[0_18px_34px_-14px_rgba(0,0,0,0.8)]"
+                  className="relative grid h-28 w-28 place-items-center rounded-full border border-bone/20 bg-[radial-gradient(circle_at_40%_32%,#F7E8C8,#B99B72_70%)] shadow-[0_18px_34px_-14px_rgba(0,0,0,0.8)]"
                   animate={reduced ? undefined : { y: [0, -6, 0] }}
                   transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
                   aria-hidden
                 >
                   <span
                     className={cn(
-                      'h-12 w-12 rounded-full bg-[radial-gradient(circle_at_38%_30%,#FFB627,#B53422_78%)]',
+                      'h-14 w-14 rounded-full bg-[radial-gradient(circle_at_38%_30%,#FFB627,#B53422_78%)]',
                       item.spiceLevel >= 4 && 'heat-edge',
                     )}
                   />
                   <Flame className="absolute h-6 w-6 text-bone/70" aria-hidden />
                 </motion.span>
-                {item.isDeal && (
-                  <span className="absolute right-4 top-4 rounded-full bg-saffron px-3 py-1 text-xs font-black text-ink">
-                    Deal
-                  </span>
-                )}
-              </div>
+                <div className="absolute left-4 top-4 flex gap-2">
+                  {item.isDeal && <span className="rounded-full bg-saffron px-3 py-1 text-xs font-black text-ink">Deal</span>}
+                  {item.spiceLevel >= 4 && <span className="rounded-full border border-chili/40 bg-chili/15 px-3 py-1 text-xs font-black text-chili">Fiery</span>}
+                </div>
+              </motion.div>
 
               <div className="mt-5 flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <h2 className="font-display text-3xl font-bold leading-tight">{item.name}</h2>
+                  <h2 className="font-display text-3xl font-bold leading-tight text-bone">{item.name}</h2>
                   <p className="mt-2 text-sm leading-6 text-ash">{item.description}</p>
                 </div>
-                <span className="shrink-0 font-display text-2xl text-saffron">{formatPrice(item.price)}</span>
+                <span className="shrink-0 rounded-full border border-saffron/20 bg-saffron/10 px-4 py-2 font-display text-2xl text-saffron tabular">{formatPrice(item.price)}</span>
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -148,6 +158,31 @@ export function DishDetail({ item, onClose }: { item: MenuItem | null; onClose: 
                   onChange={(event) => setNote(event.target.value)}
                 />
               </label>
+
+              {suggestions.length > 0 && (
+                <div className="mt-6 border-t border-line/70 pt-5">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-saffron" aria-hidden />
+                    <p className="text-micro font-bold uppercase tracking-[0.18em] text-saffron">Pairs well with</p>
+                  </div>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {suggestions.map((pick) => (
+                      <button
+                        key={pick.id}
+                        type="button"
+                        onClick={() => onPick?.(pick)}
+                        className="flex items-center justify-between gap-3 rounded-control border border-line/70 bg-ink/40 p-3 text-left transition-colors hover:border-saffron/50"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-bone">{pick.name}</p>
+                          <p className="mt-0.5 text-xs text-ash">Complete your table</p>
+                        </div>
+                        <span className="font-display text-sm text-saffron tabular">{formatPrice(pick.price)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="border-t border-line px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">

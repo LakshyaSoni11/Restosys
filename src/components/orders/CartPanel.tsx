@@ -269,11 +269,19 @@ export function CartPanel({
               </div>
 
               <div className="border-t border-line px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-ash">Total</span>
-                  <span className="font-display text-2xl font-bold tabular-nums">
-                    {reduced ? formatPrice(total) : display}
-                  </span>
+                <div className="rounded-control border border-line/70 bg-ink/35 p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-micro font-bold uppercase tracking-[0.16em] text-ash">Table {tableId}</p>
+                      <p className="mt-1 text-sm text-ash">Tax and service handled at the pass.</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-ash">Total</p>
+                      <p className="font-display text-2xl font-bold tabular-nums text-saffron">
+                        {reduced ? formatPrice(total) : display}
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
                 {cart.length > 0 && (

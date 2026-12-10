@@ -30,6 +30,8 @@ export function allergyBadge(allergy: string): { icon: string; label: string } {
   return { icon: '🍽️', label: allergy.length > 10 ? `${allergy.slice(0, 9)}…` : allergy };
 }
 
+type MenuVisual = MenuItem & { image?: string; imageUrl?: string };
+
 export function MenuItemCard({
   item,
   onOpen,
@@ -37,6 +39,8 @@ export function MenuItemCard({
   item: MenuItem;
   onOpen?: (item: MenuItem) => void;
 }) {
+  const visual = item as MenuVisual;
+  const image = visual.imageUrl || visual.image;
   const dispatch = useAppDispatch();
   const reduced = useReducedMotion();
   const cardRef = useRef<HTMLElement>(null);
@@ -91,14 +95,19 @@ export function MenuItemCard({
       ref={cardRef}
       className={cn('rim-card group p-4 transition-colors sm:p-5', inCart > 0 && 'border-saffron/60')}
     >
-      <button
+      <motion.button
+        layoutId={onOpen ? `dish-visual-${item.id}` : undefined}
         type="button"
         onClick={() => onOpen?.(item)}
         disabled={!onOpen}
         aria-label={onOpen ? `Open ${item.name} details` : undefined}
         className="relative mt-1 flex h-32 w-full items-center justify-center overflow-hidden rounded-card border border-line/60 bg-[radial-gradient(circle_at_50%_38%,rgba(255,182,39,0.2),rgba(27,23,21,0.92)_68%)] disabled:cursor-default"
       >
-        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,243,223,0.05),transparent_40%)]" aria-hidden />
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt={item.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-85" />
+        ) : null}
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,16,15,0.08),rgba(18,16,15,0.55))]" aria-hidden />
         <span className="absolute inset-x-[24%] bottom-6 h-4 rounded-[50%] border border-bone/15 bg-bone/5" aria-hidden />
         <motion.span
           className="relative grid h-20 w-20 place-items-center rounded-full border border-bone/20 bg-[radial-gradient(circle_at_40%_32%,#F7E8C8,#B99B72_70%)] shadow-[0_16px_30px_-14px_rgba(0,0,0,0.8)]"
@@ -114,7 +123,7 @@ export function MenuItemCard({
           />
           <Flame className="absolute h-5 w-5 text-bone/70" aria-hidden />
         </motion.span>
-        <span className="absolute bottom-2 left-3 text-[10px] font-bold uppercase tracking-[0.16em] text-ash">
+        <span className="absolute bottom-2 left-3 rounded-full bg-ink/55 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-bone backdrop-blur-sm">
           {onOpen ? 'Lift cloche' : 'On the table'}
         </span>
         <div className="absolute right-3 top-3 flex gap-1.5">
@@ -126,7 +135,7 @@ export function MenuItemCard({
           )}
           {item.spiceLevel >= 4 && <span className="rounded-full border border-chili/40 bg-chili/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-chili">Fiery</span>}
         </div>
-      </button>
+      </motion.button>
 
       <div className="mt-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
