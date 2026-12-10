@@ -243,7 +243,21 @@ export function MenuGrid({ tableId }: { tableId: string }) {
       {loading ? (
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {Array.from({ length: 4 }, (_, index) => (
-            <Skeleton key={index} className="h-52" />
+            <div key={index} className="rim-card p-4 sm:p-5">
+              <Skeleton className="h-32 w-full rounded-card" />
+              <div className="mt-4 flex items-start justify-between gap-3">
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-5 w-2/3" />
+                  <Skeleton className="h-4 w-full" />
+                </div>
+                <Skeleton className="h-8 w-16 rounded-full" />
+              </div>
+              <div className="mt-4 flex gap-2">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-6 w-16 rounded-full" />
+              </div>
+              <Skeleton className="mt-4 h-12 w-28 rounded-xl" />
+            </div>
           ))}
         </div>
       ) : visible.length === 0 ? (
