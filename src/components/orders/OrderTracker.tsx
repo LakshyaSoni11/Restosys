@@ -183,9 +183,16 @@ export function OrderTracker({ order }: { order: Order }) {
           </motion.p>
         </AnimatePresence>
       </div>
-      <p className="mt-1 text-xs text-ash" role="status" aria-live="polite">
-        {order.status === 'SERVED' ? 'Enjoy your meal.' : `Status: ${STATUS_LABEL[order.status] ?? order.status}`}
-      </p>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <p className="text-xs text-ash" role="status" aria-live="polite">
+          {order.status === 'SERVED' ? 'Enjoy your meal.' : `Status: ${STATUS_LABEL[order.status] ?? order.status}`}
+        </p>
+        {order.status !== 'SERVED' && order.status !== 'CANCELLED' && (
+          <span className="rounded-full border border-line/80 bg-ink/40 px-3 py-1 text-[11px] font-semibold text-ash">
+            Need help? Call waiter
+          </span>
+        )}
+      </div>
     </section>
   );
 }
