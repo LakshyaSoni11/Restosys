@@ -8,6 +8,7 @@ import { springs } from '@/lib/motion';
 import { playSound } from '@/lib/audio';
 import { vibrate } from '@/lib/haptics';
 import { StatusPill } from '@/components/ui/StatusPill';
+import { CallWaiterButton } from '@/components/waiter/CallWaiterButton';
 import type { Order, OrderStatus } from '@/types';
 
 const STEPS: { status: OrderStatus; label: string; icon: LucideIcon }[] = [
@@ -183,15 +184,11 @@ export function OrderTracker({ order }: { order: Order }) {
           </motion.p>
         </AnimatePresence>
       </div>
-      <div className="mt-2 flex items-center justify-between gap-3">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-ash" role="status" aria-live="polite">
           {order.status === 'SERVED' ? 'Enjoy your meal.' : `Status: ${STATUS_LABEL[order.status] ?? order.status}`}
         </p>
-        {order.status !== 'SERVED' && order.status !== 'CANCELLED' && (
-          <span className="rounded-full border border-line/80 bg-ink/40 px-3 py-1 text-[11px] font-semibold text-ash">
-            Need help? Call waiter
-          </span>
-        )}
+        {order.status !== 'SERVED' && order.status !== 'CANCELLED' && <CallWaiterButton tableId={order.tableId} inline />}
       </div>
     </section>
   );

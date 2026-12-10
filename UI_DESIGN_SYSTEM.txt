@@ -355,6 +355,8 @@ U. Known implementation notes (current code reality)
 - Taste profile and sound/lite preferences are localStorage-backed.
 - Cart target for add-to-cart flight animation depends on element id "cart-target" in Shell nav.
 - 3D is decorative/progressive: core flows still work with static fallback/lite mode.
+- Working tree may contain local/uncommitted additions (seen during audit): `sakura-rain` dependency and `src/components/AmbientRain.tsx` mounted in `layout.tsx`. If kept, ensure it respects reduced-motion, stays subtle on mobile, and is lazy/optional for performance.
+- Added in UI elevation passes: dev-only `/design-system` reference page, route transition `template.tsx` (reduced-motion safe), hero table-code validation/shake, welcome skip+heat-reactive ritual, menu image slot fallback, dish detail pairings/shared visual transition, cart progress-glow slide + total summary, rewards milestone goal, staff urgency styling and keyboard move selector.
 
 V. Quick "if you want to change X" map
 --------------------------------------
