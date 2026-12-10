@@ -211,7 +211,17 @@ export function ChefBoard() {
                             )}
                             {working && <span className="text-xs text-saffron">Saving…</span>}
                             {!working && (
-                              <span className="ml-auto text-xs font-semibold text-ash">Drag to move</span>
+                              <label className="ml-auto flex items-center gap-2 text-xs font-semibold text-ash">
+                                Move
+                                <select
+                                  className="rounded-md border border-line bg-ink px-2 py-1 text-xs text-bone"
+                                  value={column.key}
+                                  onChange={(e) => moveTo(order, e.target.value as ColumnKey)}
+                                  aria-label={`Move ticket for table ${order.tableId}`}
+                                >
+                                  {COLUMNS.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+                                </select>
+                              </label>
                             )}
                           </OrderTicket>
                           {!reduced && isNew && (
