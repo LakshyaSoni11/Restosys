@@ -49,8 +49,14 @@ export function Welcome({
     onStart();
   };
 
+  const heatGlow = 0.08 + (taste.heat / 5) * 0.28;
+
   return (
     <section className="relative flex min-h-[100dvh] items-center overflow-hidden px-4 pb-20 pt-10 sm:px-6 lg:pt-16">
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div className="absolute left-1/2 top-[18%] h-72 w-72 -translate-x-1/2 rounded-full blur-3xl transition-colors duration-300" style={{ background: `rgba(255, ${120 - taste.heat * 12}, 46, ${heatGlow})` }} />
+        <div className="absolute bottom-[15%] right-[10%] h-56 w-56 rounded-full bg-saffron/10 blur-3xl" />
+      </div>
       <div className="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
         <motion.div
           initial={reduced ? false : { opacity: 0, y: 24 }}
@@ -58,13 +64,23 @@ export function Welcome({
           transition={springs.ritual}
           className="relative"
         >
-          <div className="flex items-center gap-2">
-            <span className="h-px w-8 bg-saffron" aria-hidden />
-            <p className="text-xs font-bold uppercase tracking-[0.28em] text-saffron">{restaurantName}</p>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="h-px w-8 bg-saffron" aria-hidden />
+              <p className="text-micro font-bold uppercase tracking-[0.28em] text-saffron">{restaurantName}</p>
+            </div>
+            <button type="button" onClick={start} className="text-sm font-semibold text-ash underline decoration-line underline-offset-4 hover:text-bone">
+              Skip intro
+            </button>
           </div>
 
           <div className="relative mt-5 w-full max-w-2xl">
-            <span className="pointer-events-none absolute -left-4 -top-10 h-40 w-40 rounded-full bg-saffron/15 blur-3xl" aria-hidden />
+            <motion.span
+              className="pointer-events-none absolute -left-4 -top-10 h-40 w-40 rounded-full blur-3xl"
+              aria-hidden
+              animate={{ backgroundColor: `rgba(255,182,39,${0.08 + taste.heat * 0.03})`, scale: 1 + taste.heat * 0.03 }}
+              transition={springs.soft}
+            />
             <p className="relative font-display text-[clamp(1.5rem,4vw,2.25rem)] font-semibold leading-none text-ash">
               Welcome to
             </p>
@@ -105,16 +121,20 @@ export function Welcome({
           initial={reduced ? false : { opacity: 0, y: 28, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ ...springs.ritual, delay: 0.08 }}
-          className="glass-panel relative p-5 sm:p-6"
+          className="glass-panel relative overflow-hidden p-5 sm:p-6"
         >
-          <div className="flex items-center justify-between gap-3">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 steam-vein opacity-70" aria-hidden />
+          <div className="relative flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-saffron">Two taps to table</p>
-              <h2 className="mt-1 font-display text-2xl font-bold">Set your profile</h2>
+              <p className="text-micro font-bold uppercase tracking-[0.2em] text-saffron">Two taps to table</p>
+              <h2 className="mt-1 font-display text-h3 font-bold">Set your profile</h2>
             </div>
-            <span className="grid h-11 w-11 place-items-center rounded-full border border-saffron/40 bg-saffron/10 text-saffron">
+            <motion.span
+              className="grid h-11 w-11 place-items-center rounded-full border border-saffron/40 bg-saffron/10 text-saffron"
+              animate={reduced ? undefined : { boxShadow: `0 0 ${12 + taste.heat * 6}px rgba(255,77,46,${0.12 + taste.heat * 0.06})` }}
+            >
               <Flame className="h-5 w-5" aria-hidden />
-            </span>
+            </motion.span>
           </div>
 
           <div className="mt-6">
@@ -122,7 +142,7 @@ export function Welcome({
               <label htmlFor="heat" className="text-xs font-semibold text-ash">
                 Heat tolerance
               </label>
-              <span className="font-display text-sm font-bold text-saffron">
+              <span className="font-display text-sm font-bold text-saffron tabular">
                 {taste.heat} · {spiceLabel(taste.heat)}
               </span>
             </div>
@@ -137,7 +157,8 @@ export function Welcome({
                 setTaste((current) => ({ ...current, heat: Number(event.target.value) }));
                 vibrate(6);
               }}
-              className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-gradient-to-r from-mint via-saffron to-chili accent-saffron"
+              className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full accent-saffron"
+              style={{ background: `linear-gradient(90deg, #58C39F 0%, #FFB627 45%, #FF4D2E ${(taste.heat / 5) * 100}%, rgba(59,48,40,0.9) ${(taste.heat / 5) * 100}%)` }}
             />
             <div className="mt-2 flex justify-between text-[10px] font-semibold uppercase tracking-wide text-ash">
               <span>Mild</span>
@@ -157,9 +178,9 @@ export function Welcome({
                     aria-pressed={active}
                     onClick={() => toggleAllergy(allergy)}
                     className={cn(
-                      'inline-flex min-h-10 items-center gap-1 rounded-full border px-3 text-[11px] font-semibold transition-colors',
+                      'inline-flex min-h-10 items-center gap-1 rounded-full border px-3 text-[11px] font-semibold transition-all duration-200',
                       active
-                        ? 'border-chili/60 bg-chili/15 text-chili'
+                        ? 'border-chili/60 bg-chili/15 text-chili shadow-[0_0_0_1px_rgba(255,77,46,0.2)]'
                         : 'border-line bg-ink/50 text-ash hover:border-ash hover:text-bone',
                     )}
                   >
@@ -175,7 +196,7 @@ export function Welcome({
             type="button"
             onClick={start}
             className={cn(
-              'mt-7 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-saffron px-6 text-base font-bold text-ink shadow-lift transition-colors hover:bg-chili hover:text-bone',
+              'mt-7 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-saffron px-6 text-base font-bold text-ink shadow-lift transition-all duration-200 hover:bg-chili hover:text-bone',
               !reduced && 'animate-glow',
             )}
           >

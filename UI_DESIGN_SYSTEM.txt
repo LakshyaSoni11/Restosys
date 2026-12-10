@@ -1,0 +1,374 @@
+THE PASS - UI DESIGN & FUNCTIONALITY GUIDE (A-Z)
+===============================================
+Purpose
+-------
+Single source of truth for the current UI/UX design and front-end functionality of "The Pass".
+Use this file to:
+- understand the existing visual system before changing UI
+- onboard a designer/developer contributing to UI
+- keep new work consistent with the current product direction
+
+Project snapshot
+----------------
+- Product name: The Pass
+- Tagline: "Table service, without the wait"
+- Concept: A restaurant table-experience web app. Guests scan/open a table code, browse a "living table" menu, place orders, track ticket status, play wait-time games, and earn rewards. Staff use kitchen/waiter boards.
+- Stack: Next.js 14 (App Router) + React 18 + TypeScript + Tailwind CSS + Framer Motion + Redux Toolkit + React Three Fiber/drei/postprocessing/three + socket.io-client + lucide-react.
+- App root: src/app
+- UI components: src/components
+- State/store: src/store
+- Tokens/motion/utilities: src/lib
+
+How to run
+----------
+- npm run dev      (Next dev server)
+- npm run build
+- npm run start
+- npm run lint
+- npm run typecheck
+
+A. Design direction (the "feel")
+--------------------------------
+Brand personality:
+- Premium-casual, warm, night-dining, "chef's pass / kitchen ticket" atmosphere.
+- Confident and tactile, not corporate SaaS.
+- Playful moments (games/rewards/3D table) sit on top of a serious service flow.
+
+Visual metaphors used consistently:
+- The Pass / ticket / kitchen pass / cloche / lazy susan / plate / flame / ember / brass.
+- Copy reinforces metaphor: "Lift the cloche", "On the pass", "Slide to Place Order", "Turn the table", "Turn the wait into points".
+
+Tone of copy:
+- Short, direct, hospitable, slightly theatrical.
+- User-facing labels prefer plain language ("Your order", "Nothing on the ticket yet") with branded flavor where it matters.
+
+B. Color system (source of truth)
+---------------------------------
+Defined in: src/lib/design-tokens.ts (tokens.colors) and exposed as CSS vars + Tailwind colors.
+Dark theme only (color-scheme: dark). Theme color: #12100F.
+
+Core palette (hex):
+- ink        #12100F  (main background / deepest surface)
+- surface    #1B1715  (panel background, "panel")
+- raised     #27201B  (raised card surface)
+- line       #3B3028  (default border)
+- lineBright #56463A  (stronger border/detail)
+- bone       #FFF3DF  (primary text / warm off-white)
+- ash        #B8AA9C  (secondary text)
+- saffron    #FFB627  (primary brand accent / CTA / highlights)
+- chili      #FF4D2E  (heat, danger, hot accent, primary button base)
+- ember      #FF7A2F  (warm glow / gradient mid)
+- herb       #3DDC84  (success/live/fresh)
+- mint       #58C39F  (secondary success/reward accent)
+- brass      #D9A441  (metal/detail accent)
+- smoke      #9AA3B2  (muted neutral)
+- cream      #F7E8C8  (light warm highlight)
+
+Usage rules observed:
+- Background: ink with radial saffron/chili glows + vertical gradient (globals.css body).
+- Text: bone primary, ash secondary, saffron/chili for emphasis, mint/herb for success.
+- Primary action: saffron fill (CTA) or chili fill (Button primary variant) with ink/bone text.
+- Borders: line/lineBright at low opacity; active/focus uses saffron.
+- Status colors map to meaning (see Status section).
+
+C. Typography
+-------------
+Loaded in: src/app/layout.tsx via next/font/google.
+- Display: Outfit (--font-display), weights 400-900. Used for headings, big numbers, brand moments.
+- Body: Manrope (--font-body), weights 400-800. Used for UI/body copy.
+- Mono fallback token exists (--font-mono / JetBrains Mono stack) but no mono font is loaded; used only as fallback token.
+
+Type patterns:
+- Hero: clamp() very large display, heavy weight, tight leading/tracking (e.g. home "The table is the menu", welcome "Table {n}").
+- Section labels: tiny uppercase, bold, wide tracking, saffron (e.g. "THE MENU", "LIVE TABLE").
+- Body: text-sm/base, ash color, relaxed leading.
+- Prices/points/time: display font, tabular-nums where live/updating.
+
+D. Spacing, radius, shape, shadow, z-index (tokens)
+---------------------------------------------------
+Defined in: src/lib/design-tokens.ts.
+Spacing:
+- gutter 1rem
+- rail 4.5rem
+- safeBottom calc(4.5rem + env(safe-area-inset-bottom))
+
+Radius:
+- sharp 4px
+- control 12px
+- card 20px
+- stage 28px
+- pill 999px
+
+Shadows:
+- lifted: warm saffron lift
+- recessed: subtle inner highlight/shade
+- stage: deep dark stage shadow
+- ticket: dark card shadow (also tailwind boxShadow.ticket)
+- chili glow shadow available (boxShadow.chili)
+
+Z-index:
+- scene 1 (3D/background stage)
+- content 10
+- rail 30 (sticky header)
+- sheet 50 (modal/sheet)
+- reveal 70
+- grain 80 (ambient grain overlay, pointer-events none)
+
+E. Global styling & reusable surface classes
+--------------------------------------------
+Defined in: src/app/globals.css.
+- body: bg-ink, font-body, bone text, layered radial/linear background, background-attachment fixed.
+- ::selection: saffron bg, ink text.
+- :focus-visible: 2px saffron ring with ink offset (global).
+- .ticket-rule: dashed ticket divider (repeating linear gradient, 1px).
+- .surface: bordered dark surface.
+- .card: rounded card, bordered, surface/85, ticket shadow.
+- .glass: rounded card, translucent surface + backdrop blur + inner highlight/shadow.
+- .glass-panel: stronger stage panel (rounded-stage, blur-2xl, recessed+stage shadow).
+- .rim-card: raised rimmed card with subtle top highlight.
+- .heat-edge: spicy red inset/outer glow.
+- .plate-loader: circular plate-style loading ring.
+- .field: standard input (rounded-control, ink bg, line border, saffron focus).
+- .ambient-grain: fixed full-screen SVG noise overlay, soft-light blend, opacity controlled by token.
+- Reduced transparency: glass/glass-panel lose blur and become solid.
+- Reduced motion: global animation/transition/scroll duration clamped to near-zero.
+
+F. Motion system
+----------------
+Defined in: src/lib/motion.ts (Framer Motion variants/springs) and tokens in design-tokens.ts.
+Easings (cubic): outExpo [0.16,1,0.3,1], inOut [0.65,0,0.35,1], snap [0.34,1.56,0.64,1].
+Durations: instant/fast/base/slow/ritual (0.01ms/160ms/280ms/520ms/2000ms).
+Staggers: tight 0.045, base 0.07, ritual 0.12.
+
+Motion primitives:
+- springs: press, pop, soft, glide, ritual (used for buttons, nav pill, sheets, reveals).
+- variants: fadeUp, enter, stagger, ritualReveal.
+- helpers: pressable, sheetFromBottom, modalBackdrop, reduceSafeTransition, safeVariants.
+- Reduced motion: components check useReducedMotion() and disable/shorten motion (also global CSS fallback).
+
+Tailwind animations (globals/tokens): rise, pulseDot, sweep, float, glow, emberBreathe, plateSpin.
+
+Motion character:
+- Entry: slight rise + scale + blur clear (enter) or simple fadeUp.
+- Press: tactile scale down.
+- Ritual moments (welcome/reward/3D): slower springy/glide.
+
+G. App structure & routes
+-------------------------
+App Router pages (src/app):
+- /                         Home/landing (enter table code, brand intro, featured dishes). Client page.
+- /t/[tableId]              Table experience (main guest flow). Server wrapper -> TableExperience client.
+- /games/start?table=...    Game launcher (pick game, enter/confirm table code).
+- /games/[sessionId]?game=  Live game session host; validates game type.
+- /rewards                  Rewards balance/history (requires signed-in user; else sign-in prompt).
+- /login                    Sign in (AuthForm mode=login, redirect /rewards).
+- /register                 Create account (AuthForm mode=register).
+- /staff/login              Staff sign-in (AuthForm redirect /staff/orders).
+- /staff/orders             Staff order board (all orders view).
+- /chef                     Kitchen board (chef ticket columns).
+- /waiter                   Waiter/floor board (table tiles + calls).
+
+Layout:
+- src/app/layout.tsx: loads fonts, metadata, wraps with Providers + Shell, renders ambient-grain overlay.
+- src/components/providers.tsx: Redux Provider + bootstrap (loadMe + init socket) + ToastHost.
+- src/components/layout/Shell.tsx: global frame.
+
+H. Global layout (Shell)
+------------------------
+File: src/components/layout/Shell.tsx
+- Persistent header (sticky, blurred): brand mark "P" + "The Pass", rewards points ring/link, cart count pill.
+- Main content area (children) above a living 3D stage.
+- Bottom fixed nav (mobile-app style, 5 items): Menu, Play, Rewards, Orders, Kitchen.
+  - Active state: animated pill (layoutId="bottom-nav-pill") + bone text.
+  - Menu icon carries cart badge and id="cart-target" (used by add-to-cart flight animation).
+- Footer: small centered tagline.
+- Background: LivingTableStage fixed behind content (z-scene).
+
+I. Core guest flow (table experience)
+-------------------------------------
+Entry points:
+- Home (/): enter table code -> routes to /t/{code}.
+- Direct /t/{tableId}: loads TableExperience.
+
+TableExperience (src/components/menu/TableExperience.tsx):
+- State: started (welcome gate), cartOpen, socket status updates.
+- Shows Welcome ritual first; on "Open my table" saves taste profile and reveals menu.
+- Subscribes to socket events: order:status:updated, call:waiter (toast).
+- Header panel: "Live table" + table number + heat/allergy summary + "Play the wait" + CallWaiterButton.
+- MenuGrid below; OrderTracker shown when active order exists and cart is closed.
+- Sticky bottom cart bar: item count + "View order" button opening CartPanel drawer.
+
+Welcome (src/components/menu/Welcome.tsx):
+- Full-screen ritual intro for a table.
+- Sets taste profile: heat range slider (0-5) + allergen chips (toggle). Stored to localStorage key "the-pass:taste".
+- CTA "Open my table" (glow animation) saves profile, plays whoosh sound, vibrates, calls onStart.
+- Secondary link to games.
+
+Menu browsing (MenuGrid/MenuItemCard/FilterSheet/DishDetail):
+- MenuGrid fetches menu by tableId (Redux thunk). Category chips (sticky) + search + Filter button with active count.
+- Filtering: category (All/Deals/Mild/Fiery or real categories), search (name/description/allergy), max heat, excluded allergens. "Nothing matches" empty state.
+- 3D DishTurntable shows visible dishes; focused dish details + "Lift the cloche" opens DishDetail sheet.
+- MenuItemCard: plate visual, deal badge (sweep shine), name/desc/price, spice meter, allergy badges, note field, add/stepper (+/-) with animated cart fly-to-cart spark and toast.
+- DishDetail: modal bottom sheet (cloche metaphor) with large visual, price, spice/allergen, note, add/stepper.
+- FilterSheet: bottom sheet with heat slider (drag/keyboard), allergen toggles, live match count, reset/apply; heat adds red overlay intensity.
+
+Cart & ordering (CartPanel + orderSlice):
+- Bottom drawer/sheet "Your order"; ticket-rule motif.
+- Lines editable: qty +/-, remove, swipe-left to remove (motion drag), per-item note.
+- Total animates (spring count). 
+- Place order via "Slide to Place Order" slider (drag threshold or Enter/Space) -> placeOrder thunk posts /api/orders.
+- On success: bell sound + haptic + success toast + burst overlay, clears cart, stores activeOrder.
+- Shows OrderTracker for active order.
+
+Order tracking (OrderTracker):
+- Ticket id, StatusPill, progress ring + progress bar (gradient), step list with icons (PENDING->SERVED), ETA minutes, rotating status copy.
+- Plays sound/haptic on status changes (bell for READY/SERVED). Reduced-motion safe.
+
+J. Games & rewards
+------------------
+Games:
+- GameLauncher (/games/start): choose among 4 games (tic-tac-toe, memory, trivia, word-scramble) shown as numbered ticket rows; shows table code input if missing; starts game via store and routes to session.
+- GameHost (/games/[sessionId]): connects socket, tracks live score, renders specific game component, submits result, toasts, routes to rewards.
+- Game screens: MemoryMatch, TicTacToe, TriviaQuiz, WordScramble (client components).
+- Game labels centralized in lib/ui.GAME_LABEL.
+
+Rewards (/rewards):
+- Requires signed-in user; otherwise prompt to sign in.
+- Shows points balance, RewardRing progress (points % 100 toward next badge), reward history list.
+- Subscribes to reward:updated socket event; on gain plays coin + haptic + toast + shows RewardBurst overlay (+points) then clears.
+- Data via rewardSlice fetchRewards/applyRewardUpdate.
+
+K. Staff / kitchen / waiter experiences
+---------------------------------------
+Shared staff UI: src/components/staff/StaffOrders.tsx (feed hook, ticket/action helpers, board header, ticket card, timer).
+- StaffOrders page (/staff/orders): staff-facing all-orders overview (uses StaffOrders utilities).
+- ChefBoard (/chef): Kanban-like columns CONFIRMED/PREPARING/READY. Drag/drop tickets between columns (and buttons) to update status/complete; live feed via socket; ticket timers and "new" highlight.
+- WaiterBoard (/waiter): table tiles grouped by table with tone (ready/served/active), call-waiter alerts (socket) with timed highlight, assign/deliver actions, "My tables only" filter, detail sheet for table tickets.
+- Staff login (/staff/login): AuthForm with staff redirect; role-gated.
+
+L. 3D / immersive layer
+----------------------
+Files: src/components/three/*
+- LivingTableStage (client, fixed behind pages): decides scene mode by route (welcome/menu/tracking/games/rewards), reads menu/order/reward/taste state, toggles lite/static vs WebGL scene, sound toggle, persists lite pref (localStorage "the-pass:lite"). Uses dynamic import (ssr false).
+- LivingTableScene: R3F Canvas scene with table base, dish ring or status set, cloche/candle/cutlery/chest, heat haze/embers/dust, camera rig/parallax, shadows/contact shadows, postprocessing (Bloom/DOF/Noise/Vignette) by quality tier; PerformanceMonitor degrades quality. frameloop="demand" when reduced motion.
+- DishTurntable: interactive 3D carousel of dishes for menu (drag/swipe to rotate, tap to focus/open), quality scaling, fallback list.
+- dish-model.tsx: procedural dish models by classified dish name (curry/burger/pizza/salad/cake/drink/grill/noodle/default) + Plate/RimGlow/Ember/steam cues.
+- materials.tsx: custom shaders/material helpers (HeatHaze, LiquidSurface, RimGlow, etc.).
+- RewardBurst: reward coin/burst 3D effect.
+- SceneFallback: non-WebGL/static fallback visual.
+- Accessibility/perf: lite mode, WebGL detection, reduced motion -> demand rendering/no auto motion, dynamic imports, lower DPR/quality.
+
+M. State management (Redux Toolkit)
+-----------------------------------
+Store: src/store/index.ts
+Slices (src/store/slices):
+- auth: loadMe/signIn/signUp/signOut; holds user. Role type includes CUSTOMER/WAITER/CHEF/STAFF.
+- menu: fetchMenu(tableId) -> items/loading/error.
+- order: cart lines + activeOrder + placing/error; reducers addToCart/setQuantity/remove/clear; placeOrder thunk posts order; setLiveStatus for socket updates.
+- game: session/score/start/submit/reset state.
+- reward: points, rewards list, lastGain, loading; fetchRewards + applyRewardUpdate/clearLastGain.
+- ui: toast queue (pushToast). ToastHost renders them.
+
+N. Realtime, data, and utilities
+--------------------------------
+- API: src/lib/api.ts (get/post/patch helpers; used by slices/staff). Menu endpoint: /menu/{tableId}. Place order: /api/orders.
+- Socket: src/lib/socket.ts + useSocketEvent hook. Events observed: order:status:updated, call:waiter, reward:updated, game:score:update, kitchen:ticket:new.
+- Taste profile: src/lib/taste-profile.ts (localStorage "the-pass:taste", heat+allergies, dispatches "the-pass:taste" window event).
+- Sound: src/lib/audio.ts (WebAudio tones/noise; enabled via localStorage "the-pass:sound"; sounds: pop/bell/coin/sizzle/whoosh).
+- Haptics: src/lib/haptics.ts (navigator.vibrate wrapper).
+- UI utils: src/lib/ui.ts (cn, formatPrice, STATUS_LABEL, GAME_LABEL, spiceLabel).
+- Hooks: src/lib/hooks.ts (useSocketEvent, useReducedMotion etc.).
+
+O. Components inventory (by area)
+---------------------------------
+Layout: layout/Shell.tsx, table/LivingTableStage.tsx, providers.tsx.
+Menu: menu/Welcome.tsx, TableExperience.tsx, MenuGrid.tsx, MenuItemCard.tsx, FilterSheet.tsx, DishDetail.tsx.
+Orders: orders/CartPanel.tsx, OrderTracker.tsx.
+Games: games/GameLauncher.tsx, GameHost.tsx, TicTacToe.tsx, MemoryMatch.tsx, TriviaQuiz.tsx, WordScramble.tsx.
+Rewards: rewards page + three/RewardBurst.tsx + ui/RewardRing.tsx.
+Staff: staff/StaffOrders.tsx, ChefBoard.tsx, WaiterBoard.tsx.
+Auth: auth/AuthForm.tsx.
+UI primitives: ui/Button.tsx, StatusPill.tsx, SpiceMeter.tsx, Skeleton.tsx, RewardRing.tsx, ToastHost.tsx.
+3D: three/LivingTableScene.tsx, DishTurntable.tsx, dish-model.tsx, materials.tsx, SceneFallback.tsx, RewardBurst.tsx.
+
+P. Interaction & feedback patterns
+----------------------------------
+- Buttons: rounded-full, min 44-48px+ hit areas (min-h-12 common), press scale spring.
+- Toasts for key actions (add to cart, order placed/failed, game start, auth, waiter call, reward).
+- Sound + haptics on meaningful actions (add, place order, status ready, reward, toggles) but gated by user preference/support.
+- Add-to-cart: visual flight to cart target + badge count update.
+- Order placement: deliberate slide-to-confirm gesture (with keyboard fallback).
+- Filters: live match count, draggable heat control, chip toggles.
+- Loading: skeletons and plate-loader spinner.
+- Empty states: friendly copy + clear next action.
+
+Q. Accessibility & responsiveness
+---------------------------------
+- Semantic landmarks: header/nav/main/section/dialog roles used.
+- Keyboard/focus: visible saffron focus ring globally; dialogs/sheets handle Escape/aria labels; slider supports arrow/home/end keys; slide-to-order has keyboard confirm.
+- aria labels/pressed/current/live regions used for nav, cart count, filters, timers, status updates.
+- Reduced motion respected (Framer + global CSS + 3D frameloop demand).
+- Reduced transparency fallback for glass surfaces.
+- Responsive: mobile-first; max-w-6xl containers; grids collapse to single column; bottom nav fixed for thumb reach; safe-area bottom padding respected.
+- Touch: large tap targets, drag gestures have button alternatives.
+
+R. Status, data labels, and formatting
+--------------------------------------
+- Order statuses: PENDING, CONFIRMED, PREPARING, READY, SERVED, CANCELLED.
+- Status labels (UI): In the queue / Accepted / On the pass / Ready to collect (or Ready) / Served / Cancelled.
+- Status color language: ash/pending, saffron/confirmed-preparing, mint/ready-served, chili/cancelled/danger.
+- Price formatting: $X.XX (formatPrice).
+- Spice labels: Mild, Warm, Spicy, Hot, Fiery, Inferno (0-5).
+
+S. Files to know first (for UI contributors)
+--------------------------------------------
+- Design tokens: src/lib/design-tokens.ts (colors + semantic roles, 4/8 spacing, elevation, fluid type scale, gradients)
+- Motion presets: src/lib/motion.ts (press/pop/glide/ritual language)
+- Global styles: src/app/globals.css (glass/rim/ticket/field + hairline/brass/ember/steam utilities)
+- Tailwind bridge: tailwind.config.ts
+- Dev design reference: src/app/design-system/page.tsx (dev-only)
+- App shell/providers: src/app/layout.tsx, src/components/providers.tsx, src/components/layout/Shell.tsx
+- Guest flow: src/components/menu/Welcome.tsx, TableExperience.tsx, MenuGrid.tsx, MenuItemCard.tsx, DishDetail.tsx, FilterSheet.tsx
+- Cart/order: src/components/orders/CartPanel.tsx, OrderTracker.tsx, src/store/slices/orderSlice.ts
+- 3D: src/components/table/LivingTableStage.tsx, src/components/three/LivingTableScene.tsx, DishTurntable.tsx
+- State: src/store/index.ts and slices/*
+- Shared UI primitives: src/components/ui/*
+
+T. How to extend the UI safely (keep consistency)
+-------------------------------------------------
+1. Reuse tokens first: use Tailwind token colors (saffron/chili/bone/ash/ink/surface/line...) and existing radii/shadows/fonts. Do not invent random hex values.
+2. Reuse primitives/classes: .glass/.glass-panel/.rim-card/.field/.ticket-rule/Button/StatusPill/SpiceMeter/Skeleton patterns.
+3. Keep the metaphor: ticket/pass/cloche/table/heat language where appropriate; avoid generic dashboard phrasing.
+4. Motion: use springs/variants from src/lib/motion.ts; always honor reduced motion.
+5. Accessibility: keep min hit targets, focus-visible, aria labels, keyboard alternatives for drag gestures, live status updates.
+6. 3D changes: preserve lite/static fallback, reduced-motion demand loop, and quality degradation path.
+7. State/socket: wire new real-time UI through Redux slices + socket events; keep optimistic UI rollback where actions can fail (see staff/order patterns).
+8. New pages: place under src/app, wrap in existing shell conventions (max-w-6xl container, px-4 sm:px-6, consistent header/label styles).
+9. Copy/style: concise, warm, service-oriented; no emoji in UI unless explicitly requested.
+10. Verify: run npm run lint and npm run typecheck after UI changes.
+
+U. Known implementation notes (current code reality)
+----------------------------------------------------
+- Dark-only palette; no light mode tokens implemented.
+- Some components include "use client" and also exported from module scope in ways worth checking when refactoring (e.g. dish-model/materials are client-side 3D helpers).
+- Menu categories fall back to All/Deals/Mild/Fiery when API items lack category.
+- Taste profile and sound/lite preferences are localStorage-backed.
+- Cart target for add-to-cart flight animation depends on element id "cart-target" in Shell nav.
+- 3D is decorative/progressive: core flows still work with static fallback/lite mode.
+
+V. Quick "if you want to change X" map
+--------------------------------------
+- Brand colors/fonts/radii/motion tokens: src/lib/design-tokens.ts (+ tailwind.config.ts, globals.css)
+- Global background/grain/focus/utility classes: src/app/globals.css
+- Header/nav/cart badge: src/components/layout/Shell.tsx
+- Landing hero: src/app/page.tsx
+- Table welcome ritual: src/components/menu/Welcome.tsx
+- Menu cards/filter/detail: src/components/menu/*
+- Cart drawer + place-order gesture: src/components/orders/CartPanel.tsx
+- Order progress UI: src/components/orders/OrderTracker.tsx
+- Game picker/session: src/components/games/GameLauncher.tsx, GameHost.tsx
+- Rewards screen: src/app/rewards/page.tsx
+- Staff boards: src/components/staff/*
+- 3D look/behavior: src/components/three/* and src/components/table/LivingTableStage.tsx
+
+End of document.
