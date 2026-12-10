@@ -6,6 +6,7 @@ import { store } from '@/store';
 import { loadMe } from '@/store/slices/authSlice';
 import { getSocket } from '@/lib/socket';
 import { ToastHost } from '@/components/ui/ToastHost';
+import { ConnectionBanner } from '@/components/ui/ConnectionBanner';
 
 function Bootstrap() {
   useEffect(() => {
@@ -19,6 +20,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <Provider store={store}>
       <Bootstrap />
+      <ConnectionBanner />
       {children}
       <ToastHost />
     </Provider>
