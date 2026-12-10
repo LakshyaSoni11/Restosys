@@ -9,6 +9,7 @@ import {
   useReducedMotion,
   useSpring,
   useMotionValueEvent,
+  useTransform,
 } from 'framer-motion';
 import { ChefHat, Minus, Plus, ReceiptText, Sparkles, Trash2, X } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -43,6 +44,7 @@ export function CartPanel({
   const slideX = useMotionValue(0);
   const count = useMotionValue(total);
   const smooth = useSpring(count, springs.soft);
+  const progress = useTransform(slideX, [0, Math.max(1, maxDrag)], [0, 1]);
   const [display, setDisplay] = useState(formatPrice(total));
   useMotionValueEvent(smooth, 'change', (value) => setDisplay(formatPrice(value)));
 
@@ -289,14 +291,19 @@ export function CartPanel({
                     ref={trackRef}
                     className="relative mt-4 h-16 overflow-hidden rounded-full border border-line bg-ink/80"
                   >
+                    <motion.span
+                      aria-hidden
+                      className="absolute inset-y-0 left-0 bg-gradient-to-r from-saffron/25 via-ember/20 to-chili/25"
+                      style={{ scaleX: progress, transformOrigin: '0% 50%' }}
+                    />
                     <span className="pointer-events-none absolute inset-0 grid place-items-center text-sm font-bold text-ash">
-                      Slide to Place Order
+                      {placing ? 'Sending ticket…' : 'Slide to Place Order'}
                     </span>
                     <motion.button
                       type="button"
                       drag={reduced ? false : 'x'}
                       dragConstraints={{ left: 0, right: maxDrag }}
-                      dragElastic={0.12}
+                      dragElastic={0.08}
                       style={{ x: slideX }}
                       onDragEnd={finishSlide}
                       onKeyDown={(event) => {
@@ -306,9 +313,9 @@ export function CartPanel({
                         }
                       }}
                       disabled={placing}
-                      whileTap={reduced ? undefined : { scale: 0.94 }}
+                      whileTap={reduced ? undefined : { scale: 0.96 }}
                       aria-label="Slide to place order, or press Enter to confirm"
-                      className="absolute left-1 top-1 grid h-14 w-14 touch-none place-items-center rounded-full bg-saffron text-ink shadow-lift disabled:opacity-60"
+                      className="absolute left-1 top-1 z-10 grid h-14 w-14 touch-none place-items-center rounded-full bg-saffron text-ink shadow-lift disabled:opacity-60"
                     >
                       <ChefHat className="h-6 w-6" aria-hidden />
                     </motion.button>
