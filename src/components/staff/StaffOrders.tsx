@@ -272,21 +272,23 @@ export function OrderTicket({
     : created.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const notes = order.items.filter((item) => Boolean(item.specialInstructions?.trim()));
   const allergies = allergyBadges(order);
+  const urgent = minutes >= 15 && order.status !== 'SERVED' && order.status !== 'CANCELLED';
 
   return (
     <article
       className={cn(
-        'relative border border-line bg-panel/70 py-5 pl-4 pr-4 shadow-ticket sm:pl-6 sm:pr-6',
-        accent === 'mint' && 'border-l-2 border-l-mint',
-        accent === 'chili' && 'border-l-2 border-l-chili',
-        accent === 'saffron' && 'border-l-2 border-l-saffron',
+        'relative border border-line bg-panel/80 py-5 pl-4 pr-4 shadow-ticket sm:pl-6 sm:pr-6',
+        accent === 'mint' && 'border-l-4 border-l-mint',
+        accent === 'chili' && 'border-l-4 border-l-chili',
+        accent === 'saffron' && 'border-l-4 border-l-saffron',
+        urgent && 'ring-1 ring-chili/40',
         !reduced && 'animate-rise',
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] tracking-[0.18em] text-ash">Ticket {shortTicket(order.id)}</p>
-          <h2 className="mt-1 font-display text-4xl leading-none sm:text-5xl">Table {order.tableId}</h2>
+          <h2 className="mt-1 font-display text-5xl leading-none sm:text-6xl">Table {order.tableId}</h2>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3">
           {showTimer && (
