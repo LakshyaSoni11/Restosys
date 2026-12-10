@@ -6,7 +6,7 @@ import { LoaderCircle } from 'lucide-react';
 import { cn } from '@/lib/ui';
 import { springs } from '@/lib/motion';
 
-type Variant = 'primary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
@@ -17,7 +17,10 @@ interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
 }
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-chili text-bone hover:bg-saffron hover:text-ink disabled:bg-chili/40',
+  primary:
+    'bg-saffron text-ink shadow-lift hover:bg-chili hover:text-bone disabled:bg-saffron/35 disabled:text-ink/60',
+  secondary:
+    'border border-lineBright bg-raised/70 text-bone hover:border-saffron hover:text-saffron',
   ghost: 'border border-line bg-panel/60 text-bone hover:border-saffron hover:text-saffron',
   danger: 'border border-chili/50 text-chili hover:bg-chili/10',
 };
@@ -38,11 +41,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <motion.button
       ref={ref}
       disabled={disabled || loading}
-      whileTap={reduced || disabled || loading ? undefined : { scale: 0.94 }}
-      whileHover={reduced || disabled || loading ? undefined : { scale: 1.02 }}
+      whileTap={reduced || disabled || loading ? undefined : { scale: 0.97 }}
+      whileHover={reduced || disabled || loading ? undefined : { y: -1, scale: 1.01 }}
       transition={springs.press}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-70',
+        'inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold tracking-[0.01em] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-70',
+        'focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2 focus-visible:ring-offset-ink',
         VARIANTS[variant],
         SIZES[size],
         className,

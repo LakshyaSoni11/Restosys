@@ -1,6 +1,15 @@
 import type { Transition, Variants } from 'framer-motion';
 import { tokens } from './design-tokens';
 
+/**
+ * Motion language (The Pass)
+ * - press: tactile confirmation for buttons/tiles/chips. Fast spring, small scale.
+ * - pop: element enters with confidence (cards, sheets, toasts). Short lift + settle.
+ * - glide: layout/value changes that should feel calm (totals, progress, trackers).
+ * - ritual: rare peak moments only (welcome, order placed, reward reveal). Slow, theatrical.
+ * Rules: motion explains state change or rewards a key action; never blocks ordering;
+ * always provide reduced-motion fallback.
+ */
 type EaseTuple = readonly [number, number, number, number];
 
 const ease = (curve: EaseTuple) => [...curve] as [number, number, number, number];

@@ -16,6 +16,23 @@ export const tokens = {
     smoke: '#9AA3B2',
     cream: '#F7E8C8',
   },
+  semantic: {
+    bg: '#12100F',
+    bgElevated: '#1B1715',
+    bgRaised: '#27201B',
+    text: '#FFF3DF',
+    textMuted: '#B8AA9C',
+    textQuiet: '#9AA3B2',
+    accent: '#FFB627',
+    accentHot: '#FF4D2E',
+    accentWarm: '#FF7A2F',
+    success: '#58C39F',
+    live: '#3DDC84',
+    danger: '#FF4D2E',
+    border: '#3B3028',
+    borderStrong: '#56463A',
+    focus: '#FFB627',
+  },
   font: {
     display: "'Outfit', ui-sans-serif, system-ui, sans-serif",
     body: "'Manrope', ui-sans-serif, system-ui, sans-serif",
@@ -25,6 +42,17 @@ export const tokens = {
     gutter: '1rem',
     rail: '4.5rem',
     safeBottom: 'calc(4.5rem + env(safe-area-inset-bottom))',
+    // 4/8pt scale
+    1: '0.25rem',
+    2: '0.5rem',
+    3: '0.75rem',
+    4: '1rem',
+    5: '1.25rem',
+    6: '1.5rem',
+    8: '2rem',
+    10: '2.5rem',
+    12: '3rem',
+    16: '4rem',
   },
   radius: {
     sharp: '4px',
@@ -37,6 +65,27 @@ export const tokens = {
     lifted: '0 18px 50px -28px rgba(255, 182, 39, 0.55)',
     recessed: 'inset 0 1px 0 rgba(255, 243, 223, 0.09), inset 0 -1px 0 rgba(0, 0, 0, 0.24)',
     stage: '0 40px 90px -50px rgba(0, 0, 0, 0.95)',
+  },
+  elevation: {
+    0: 'none',
+    1: '0 1px 2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,243,223,0.05)',
+    2: '0 10px 28px -18px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,243,223,0.07)',
+    3: '0 18px 50px -24px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,243,223,0.08)',
+    4: '0 40px 90px -50px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,243,223,0.1)',
+  },
+  type: {
+    micro: 'clamp(0.6875rem, 0.66rem + 0.1vw, 0.75rem)',
+    body: 'clamp(0.9375rem, 0.9rem + 0.18vw, 1rem)',
+    lead: 'clamp(1rem, 0.95rem + 0.3vw, 1.125rem)',
+    h3: 'clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem)',
+    h2: 'clamp(1.75rem, 1.45rem + 1.2vw, 2.5rem)',
+    h1: 'clamp(2.5rem, 1.9rem + 2.8vw, 4.5rem)',
+    hero: 'clamp(3.25rem, 2.2rem + 5vw, 6.5rem)',
+  },
+  gradient: {
+    ember: 'linear-gradient(135deg, #FFB627 0%, #FF7A2F 45%, #FF4D2E 100%)',
+    brass: 'linear-gradient(135deg, #F7E8C8 0%, #D9A441 42%, #8A5A1A 100%)',
+    steam: 'linear-gradient(180deg, rgba(255,243,223,0.18) 0%, rgba(255,243,223,0.02) 55%, rgba(255,243,223,0) 100%)',
   },
   motion: {
     duration: {
@@ -107,6 +156,8 @@ export const tailwindColors = {
   brass: colorVar('brass'),
   smoke: colorVar('smoke'),
   cream: colorVar('cream'),
+  danger: colorVar('chili'),
+  success: colorVar('mint'),
 } as const;
 
 export const tailwindKeyframes = {
@@ -157,6 +208,12 @@ export const designTokenCssVariables: Record<string, string> = {
       [`--color-${kebab(name)}-rgb`, rgbChannels(value)],
     ]),
   ),
+  ...Object.fromEntries(
+    Object.entries(tokens.semantic).map(([name, value]) => [`--semantic-${kebab(name)}`, value]),
+  ),
+  ...Object.fromEntries(Object.entries(tokens.type).map(([name, value]) => [`--type-${kebab(name)}`, value])),
+  ...Object.fromEntries(Object.entries(tokens.elevation).map(([name, value]) => [`--elevation-${name}`, value])),
+  ...Object.fromEntries(Object.entries(tokens.gradient).map(([name, value]) => [`--gradient-${kebab(name)}`, value])),
   '--font-display-fallback': tokens.font.display,
   '--font-body-fallback': tokens.font.body,
   '--font-mono-fallback': tokens.font.mono,

@@ -24,6 +24,15 @@ export default {
         body: ['var(--font-body)', 'sans-serif'],
         mono: ['var(--font-mono)', 'monospace'],
       },
+      fontSize: {
+        micro: ['var(--type-micro)', { lineHeight: '1.4' }],
+        body: ['var(--type-body)', { lineHeight: '1.6' }],
+        lead: ['var(--type-lead)', { lineHeight: '1.6' }],
+        h3: ['var(--type-h3)', { lineHeight: '1.15' }],
+        h2: ['var(--type-h2)', { lineHeight: '1.05' }],
+        h1: ['var(--type-h1)', { lineHeight: '0.95' }],
+        hero: ['var(--type-hero)', { lineHeight: '0.88' }],
+      },
       spacing: {
         gutter: tokens.spacing.gutter,
         rail: tokens.spacing.rail,
@@ -35,6 +44,10 @@ export default {
         chili: '0 0 28px -6px rgba(255, 77, 46, 0.55)',
         recessed: tokens.shadow.recessed,
         stage: tokens.shadow.stage,
+        e1: 'var(--elevation-1)',
+        e2: 'var(--elevation-2)',
+        e3: 'var(--elevation-3)',
+        e4: 'var(--elevation-4)',
       },
       zIndex: {
         scene: String(tokens.zIndex.scene),
