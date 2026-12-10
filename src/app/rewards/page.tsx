@@ -72,29 +72,40 @@ export default function RewardsPage() {
   }
 
   const progress = points % 100;
+  const nextMilestone = Math.ceil((points + 1) / 500) * 500;
+  const toMilestone = Math.max(0, nextMilestone - points);
+  const milestoneProgress = Math.min(100, ((500 - toMilestone) / 500) * 100);
 
   return (
     <main className="mx-auto max-w-4xl px-4 pt-10 sm:px-6">
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         <section className="glass-panel relative overflow-hidden p-6">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-saffron/10 blur-3xl" aria-hidden />
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-saffron">Points balance</p>
-              <p className="mt-3 font-display text-6xl font-bold tabular-nums leading-none">{points}</p>
+              <p className="text-micro font-bold uppercase tracking-[0.2em] text-saffron">Points balance</p>
+              <p className="mt-3 font-display text-6xl font-bold tabular-nums leading-none text-bone">{points}</p>
             </div>
             <RewardRing points={points} size={88} />
           </div>
-          <p className="mt-3 text-sm text-ash">{user.name ?? 'Guest'} · keep playing to reach the next badge</p>
+          <p className="mt-3 text-sm text-ash">{user.name ?? 'Guest'} · every game and order moves you closer.</p>
           <div className="mt-7">
             <div className="mb-2 flex justify-between text-xs text-ash">
               <span>Next badge</span>
               <span className="tabular-nums">{progress}/100</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-line">
-              <div
-                className="h-full rounded-full bg-saffron transition-[width] duration-500"
-                style={{ width: `${progress}%` }}
-              />
+              <div className="h-full rounded-full bg-gradient-to-r from-saffron to-ember transition-[width] duration-500" style={{ width: `${progress}%` }} />
+            </div>
+          </div>
+          <div className="mt-5 rounded-control border border-line/70 bg-ink/40 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-bone">Next treat</p>
+              <p className="font-display text-sm text-saffron tabular">{toMilestone} pts to go</p>
+            </div>
+            <p className="mt-1 text-xs text-ash">{nextMilestone} pts unlocks a free dessert on the house.</p>
+            <div className="mt-3 h-1 overflow-hidden rounded-full bg-line">
+              <div className="h-full rounded-full bg-mint transition-[width] duration-500" style={{ width: `${milestoneProgress}%` }} />
             </div>
           </div>
           <div className="ticket-rule my-6" />
@@ -104,7 +115,7 @@ export default function RewardsPage() {
           </p>
           <Link
             href="/games/start"
-            className="mt-5 inline-flex min-h-12 items-center rounded-full border border-line bg-ink/50 px-5 text-sm font-semibold text-bone transition-colors hover:border-saffron hover:text-saffron"
+            className="mt-5 inline-flex min-h-12 items-center rounded-full bg-saffron px-5 text-sm font-semibold text-ink shadow-lift transition-colors hover:bg-chili hover:text-bone"
           >
             Play for more points
           </Link>
